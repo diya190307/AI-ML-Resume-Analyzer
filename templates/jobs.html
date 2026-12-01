@@ -1,0 +1,20 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard-container">
+    <h1>Available Jobs</h1>
+
+    {% for job in jobs %}
+        <div class="job-card">
+            <h3>{{ job.title }}</h3>
+            <p><strong>Required Skills:</strong> {{ job.required_skills }}</p>
+            <p>{{ job.description }}</p>
+        </div>
+    {% empty %}
+        <p>No jobs available.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

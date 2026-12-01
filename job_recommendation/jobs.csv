@@ -1,0 +1,17 @@
+
+title,required_skills,description
+Python Developer,"Python, Django, MySQL, REST API,GIT,GITHUB, OOP","Develop backend applications using Python, Django and SQL databases"
+Java Developer,"Java, Spring Boot, MySQL, OOP,GIT,GITHUB, REST API","Develop enterprise backend applications using Java and Spring Boot"
+Full Stack Developer,"HTML, CSS, JavaScript,GIT,GITHUB, Python,java, Django, MySQL","Build frontend and backend web applications"
+Frontend Developer,"HTML, CSS, JavaScript,GIT,GITHUB, React, Bootstrap","Create responsive and interactive user interfaces"
+Backend Developer,"Python, Java, Django,GIT,GITHUB, Flask,  MySQL, REST API","Develop server side applications and APIs"
+Data Analyst,"Python, MySQL, Excel, Pandas,GIT,GITHUB, NumPy, Data Analysis","Analyze data and generate business insights"
+Machine Learning Engineer,"Python,GIT,GITHUB, Machine Learning, Scikit-learn, Pandas, NumPy","Build and evaluate machine learning models"
+AI Engineer,"Python, Artificial Intelligence, GIT,GITHUB,Machine Learning, Deep Learning, NLP","Develop AI powered applications and intelligent systems"
+Data Scientist,"Python, MySQL, Machine Learning,GIT,GITHUB, Statistics, Pandas, NumPy","Analyze complex datasets and build predictive models"
+Web Developer,"HTML, CSS, JavaScript, Python,GIT,GITHUB, Django","Design and develop modern websites"
+Database Developer,"SQL, MySQL, PostgreSQL,GIT,GITHUB, Python, Database Management","Design and manage relational databases"
+Software Developer,"Java, Python, C++, OOP,GIT,GITHUB, SQL, Data Structures","Develop and maintain software applications"
+Android Developer,"Java, Kotlin, Android,GIT,GITHUB, XML, SQL","Develop Android mobile applications"
+Cyber Security Analyst,"Linux, Python,GIT,GITHUB, Networking, Cyber Security, SQL","Monitor systems and identify security threats"
+Cloud Engineer,"AWS, Linux, Python,GIT,GITHUB, Networking, Docker","Manage cloud infrastructure and deployment"

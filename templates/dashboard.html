@@ -1,0 +1,477 @@
+
+{% load static %}
+{% load markdown_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resume Analysis Dashboard</title>
+    <script src="{% static 'js/script.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<button id="themeToggle"
+        type="button"
+        style="
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            background: var(--card-bg);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 20px;
+        ">
+    <span id="themeIcon">🌙</span>
+</button>
+
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            <h1>Resume Analysis Dashboard</h1>
+            <p>Your AI-powered resume performance report</p>
+        </div>
+
+        <a href="{% url 'home' %}" class="btn">Back to Home</a>
+    </div>
+
+
+    <!-- SCORE CARDS -->
+    <div class="dashboard-grid">
+
+        <div class="card">
+            <h3>Overall Resume Score</h3>
+
+            <div class="score-circle"
+                 style="--score: {{ ats_score|default:0 }}%;">
+
+                <div class="score-inner">
+                    <h2>{{ ats_score|default:0 }}%</h2>
+                    <small>Resume Score</small>
+                </div>
+            </div>
+
+            <p style="text-align:center;">
+                {% if ats_score >= 80 %}
+                    Excellent Resume!
+                {% elif ats_score >= 60 %}
+                    Good Resume
+                {% else %}
+                    Needs Improvement
+                {% endif %}
+            </p>
+        </div>
+
+
+        <div class="card">
+            <h3>Total Skills Found</h3>
+            <h1 style="color:#7047B8; margin-top:25px;">
+                {{ skills|length }}
+            </h1>
+            <p>Skills detected</p>
+        </div>
+
+
+        <div class="card">
+            <h3>Missing Skills</h3>
+            <h1 style="color:#D946A6; margin-top:25px;">
+                {{ missing_skills|length }}
+            </h1>
+            <p>Skills to improve</p>
+        </div>
+
+    </div>
+
+
+    <!-- CHARTS -->
+    <div class="dashboard-grid">
+
+        <div class="card">
+            <h3>Skills Analysis</h3>
+            <p>Detected Skills vs Skills to Improve</p>
+
+            <div class="chart-box">
+                <canvas id="skillsChart"></canvas>
+            </div>
+        </div>
+
+
+        <div class="card">
+            <h3>Category Analysis</h3>
+            <p>Resume performance by category</p>
+
+            <div class="chart-box">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+
+        <!-- SKILL DISTRIBUTION -->
+
+        <div class="card">
+            <h3>Skill Distribution</h3>
+            <p>Detected skills by category</p>
+
+            <div class="chart-box">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- DETECTED SKILLS -->
+    <div class="card">
+        <h3>Your Skills</h3>
+
+        <div class="skills">
+            {% for skill in skills %}
+                <span class="skill">{{ skill }}</span>
+            {% empty %}
+                <p>No skills detected.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+
+    <!-- MISSING SKILLS -->
+    <div class="card" style="margin-top:22px;">
+        <h3>Missing Skills</h3>
+
+        <div class="skills">
+            {% for skill in missing_skills %}
+                <span class="skill missing">{{ skill }}</span>
+            {% empty %}
+                <p>No missing skills found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+
+    <!-- GEMINI AI REVIEW -->
+    <div class="card" style="margin-top:22px;">
+
+        <h3>🤖 Gemini AI Resume Review</h3>
+
+        <p>Your personalized AI-powered resume feedback</p>
+
+        {% if ai_review %}
+
+            <div class="ai-review-content">
+                {{ ai_review|render_ai_markdown }}
+            </div>
+
+        {% else %}
+
+            <p>
+                No saved Gemini AI review available yet.
+                Upload a new resume to generate your AI review.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- JOB RECOMMENDATIONS -->
+    <div class="card" style="margin-top:22px;">
+
+        <h3>Job Recommendations</h3>
+        <p>Jobs matching your resume</p>
+
+        {% for job in job_recommendations %}
+
+            <div class="suggestion">
+
+                <h3>{{ job.title }}</h3>
+
+                <p>{{ job.description }}</p>
+
+                <span class="match">
+                    {{ job.match }}% Match
+                </span>
+
+            </div>
+
+        {% empty %}
+
+            <p>No job recommendations available.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- IMPROVEMENT SUGGESTIONS -->
+    <div class="card" style="margin-top:22px;">
+
+        <h3>Improvement Suggestions</h3>
+
+        {% for suggestion in improvement_suggestions %}
+
+            <div class="suggestion">
+                {{ suggestion }}
+            </div>
+
+        {% empty %}
+
+            <p>No suggestions available.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PREVIOUS RESUME HISTORY -->
+    <div class="card" style="margin-top:22px;">
+
+        <h3>📁 Previous Resume History</h3>
+
+        <p>View your previously uploaded resumes and saved AI reviews.</p>
+
+        {% for item in resumes %}
+
+            <div class="suggestion">
+
+                <h3>Resume {{ forloop.counter }}</h3>
+
+                <p>
+                    Uploaded: {{ item.uploaded_at|date:"d M Y, h:i A" }}
+                </p>
+
+                <p>
+                    ATS Score: {{ item.ats_score }}%
+                </p>
+
+                {% if item.ai_review %}
+
+                    <span class="match">
+                        AI Review Saved
+                    </span>
+
+                {% else %}
+
+                    <span>AI Review Not Available</span>
+
+                {% endif %}
+
+                <br><br>
+
+                <a href="{% url 'view_resume_review' item.id %}"
+                   class="btn">
+                    View AI Review
+                </a>
+
+                <a href="{% url 'download_resume' item.id %}"
+                   class="btn">
+                    Download Resume
+                </a>
+                
+                <a href="{% url 'download_analysis_pdf' item.id %}" class="btn">
+                    Download PDF Report
+                </a>  
+
+                <form method="POST"
+                      action="{% url 'delete_resume' item.id %}"
+                      style="display:inline;"
+                      onsubmit="return confirm('Are you sure you want to delete this resume?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn">
+                        Delete Resume
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p>No previous resumes uploaded yet.</p>
+
+        {% endfor %}
+
+    </div>
+
+
+    <footer>
+        AI Resume Analyzer & Recommendation System
+    </footer>
+
+</div>
+
+
+<!-- DJANGO DATA -->
+
+{{ skills|length|json_script:"skills-count" }}
+{{ missing_skills|length|json_script:"missing-count" }}
+{{ category_scores|json_script:"category-data" }}
+{{ skill_distribution|json_script:"distribution-data" }}
+
+
+<!-- CHARTS SCRIPT -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const skillsCount = JSON.parse(
+        document.getElementById("skills-count").textContent
+    );
+
+    const missingCount = JSON.parse(
+        document.getElementById("missing-count").textContent
+    );
+
+    const categoryData = JSON.parse(
+        document.getElementById("category-data").textContent
+    );
+
+    const distributionData = JSON.parse(
+        document.getElementById("distribution-data").textContent
+    );
+
+
+    // =====================================
+    // 1. SKILLS DOUGHNUT CHART
+    // =====================================
+
+    new Chart(document.getElementById("skillsChart"), {
+
+        type: "doughnut",
+
+        data: {
+            labels: ["Detected Skills", "Skills to Improve"],
+
+            datasets: [{
+                data: [skillsCount, missingCount],
+
+                backgroundColor: [
+                    "#7047B8",
+                    "#D946A6"
+                ],
+
+                borderWidth: 0,
+                hoverOffset: 12
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            cutout: "70%",
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+
+    // =====================================
+    // 2. CATEGORY BAR CHART
+    // =====================================
+
+    new Chart(document.getElementById("categoryChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: Object.keys(categoryData),
+
+            datasets: [{
+                label: "Score (%)",
+
+                data: Object.values(categoryData),
+
+                backgroundColor: [
+                    "#7047B8",
+                    "#D946A6",
+                    "#A78BFA",
+                    "#EC8BCB",
+                    "#8B5CF6"
+                ],
+
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+
+    // =====================================
+    // 3. SKILL DISTRIBUTION PIE CHART
+    // =====================================
+
+    new Chart(document.getElementById("distributionChart"), {
+
+        type: "pie",
+
+        data: {
+            labels: Object.keys(distributionData),
+
+            datasets: [{
+                data: Object.values(distributionData),
+
+                backgroundColor: [
+                    "#7047B8",
+                    "#D946A6",
+                    "#A78BFA",
+                    "#EC8BCB",
+                    "#8B5CF6"
+                ],
+
+                borderWidth: 0
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+});
+
+</script>
+
+</body>
+</html>

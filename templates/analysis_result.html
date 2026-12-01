@@ -1,0 +1,284 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% load markdown_extras %}
+
+{% block content %}
+<div class="profile-card">
+    <h1>AI Resume Analysis Result</h1>
+
+    <h2>ATS Matching Score</h2>
+
+    <h1 class="score">{{ ats_score|default:0 }} / 100</h1>
+
+    <div class="progress">
+        <div class="progress-bar"
+             style="width: {{ ats_score|default:0 }}%;">
+        </div>
+    </div>
+
+    <a href="{% url 'download_analysis_pdf' resume.id %}" class="btn">
+        <i class="fas fa-file-pdf"></i>
+        Download PDF Report
+    </a>
+</div>
+
+
+    <!-- CHARTS -->
+
+    <div class="dashboard-grid">
+
+        <div class="profile-card">
+            <h2>Skills Analysis</h2>
+            <p>Matched vs Missing Skills</p>
+
+            <div class="chart-box" style="height:280px;">
+                <canvas id="skillsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h2>Category Analysis</h2>
+            <p>Resume performance by category</p>
+
+            <div class="chart-box" style="height:280px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- DETECTED SKILLS -->
+
+    <div class="profile-card">
+        <h2>Skills Detected</h2>
+
+        {% for skill in skills %}
+            <span class="skill-tag">{{ skill }}</span>
+        {% empty %}
+            <p>No skills detected in this resume.</p>
+        {% endfor %}
+    </div>
+     <div class="card">
+    <h3>Skill Distribution</h3>
+    <p>Detected skills by category</p>
+
+    <div class="chart-box">
+        <canvas id="distributionChart"></canvas>
+    </div>
+</div>
+
+    <!-- MISSING SKILLS -->
+
+    <div class="profile-card">
+        <h2>Missing Skills</h2>
+
+        {% for skill in missing_skills %}
+            <span class="skill-tag">{{ skill }}</span>
+        {% empty %}
+            <p>No missing skills found.</p>
+        {% endfor %}
+    </div>
+
+
+    <!-- GEMINI AI REVIEW -->
+
+    <div class="profile-card">
+        <h2>🤖 Gemini AI Resume Review</h2>
+
+        <p>Your personalized AI-powered resume feedback</p>
+
+        {% if ai_review %}
+
+            <div class="ai-review-content">
+                {{ ai_review|render_ai_markdown }}
+            </div>
+
+        {% else %}
+
+            <p>AI review is not available yet.</p>
+
+        {% endif %}
+    </div>
+
+
+    <!-- JOB RECOMMENDATIONS -->
+
+    <div class="profile-card">
+        <h2>Recommended Jobs</h2>
+
+        {% for job in recommended_jobs %}
+
+            <div class="job-card">
+
+                <h3>{{ job.title }}</h3>
+
+                <p>{{ job.description }}</p>
+
+                <p>
+                    Similarity:
+                    <strong>{{ job.match_score }}%</strong>
+                </p>
+
+                <p>
+                    ATS Match:
+                    <strong>{{ job.ats_score }}%</strong>
+                </p>
+
+                <p>
+                    Required Skills:
+                    {{ job.skills|join:", " }}
+                </p>
+
+                <p>
+                    Matched Skills:
+                    {{ job.matched_skills|join:", " }}
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p>No job recommendations found.</p>
+
+        {% endfor %}
+
+        <a href="{% url 'upload_resume' %}" class="btn">
+            Analyze Another Resume
+        </a>
+
+        <a href="{% url 'dashboard' %}" class="btn secondary-btn">
+            My Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- IMPROVEMENT SUGGESTIONS -->
+
+    <div class="profile-card">
+        <h2>Improvement Suggestions</h2>
+
+        {% for suggestion in improvement_suggestions %}
+            <p>{{ suggestion }}</p>
+        {% empty %}
+            <p>No suggestions available.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+
+<!-- CHART DATA -->
+
+{{ skills|length|json_script:"skills-count" }}
+{{ missing_skills|length|json_script:"missing-count" }}
+{{ category_scores|json_script:"category-data" }}
+{{ skill_distribution|json_script:"distribution-data" }}
+<!-- CHART.JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const skillsCount = JSON.parse(
+    document.getElementById("skills-count").textContent
+);
+
+const missingCount = JSON.parse(
+    document.getElementById("missing-count").textContent
+);
+
+const categoryData = JSON.parse(
+    document.getElementById("category-data").textContent
+);
+
+
+// SKILLS DOUGHNUT CHART
+
+new Chart(document.getElementById("skillsChart"), {
+
+    type: "doughnut",
+
+    data: {
+        labels: ["Matched Skills", "Missing Skills"],
+
+        datasets: [{
+            data: [skillsCount, missingCount],
+
+            backgroundColor: [
+                "#7047B8",
+                "#D946A6"
+            ],
+
+            borderWidth: 0,
+            hoverOffset: 12
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        cutout: "70%",
+
+        plugins: {
+            legend: {
+                position: "bottom"
+            }
+        }
+    }
+
+});
+
+
+// CATEGORY BAR CHART
+
+new Chart(document.getElementById("categoryChart"), {
+
+    type: "bar",
+
+    data: {
+        labels: Object.keys(categoryData),
+
+        datasets: [{
+            label: "Score (%)",
+
+            data: Object.values(categoryData),
+
+            backgroundColor: [
+                "#7047B8",
+                "#D946A6",
+                "#A78BFA",
+                "#EC8BCB",
+                "#8B5CF6"
+            ],
+
+            borderRadius: 8
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100
+            }
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,10 @@
+Django
+google-genai
+python-dotenv
+reportlab
+pandas
+numpy
+scikit-learn
+joblib
+PyPDF2
+Pillow

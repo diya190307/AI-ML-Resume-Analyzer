@@ -1,0 +1,77 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="auth-container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if editing %}
+
+        <h2>Edit My Profile</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h3>Personal Details</h3>
+            {{ user_form.as_p }}
+
+            <h3>Additional Details</h3>
+            {{ profile_form.as_p }}
+
+            <button type="submit" class="btn">
+                Save Profile
+            </button>
+
+            <a href="{% url 'edit_profile' %}" class="btn">
+                Cancel
+            </a>
+        </form>
+
+    {% else %}
+
+        <h2>My Profile</h2>
+
+        {% if profile.profile_photo %}
+            <img src="{{ profile.profile_photo.url }}"
+                 alt="Profile Photo"
+                 width="120"
+                 style="border-radius:50%; object-fit:cover;">
+        {% endif %}
+
+        <h3>Personal Details</h3>
+
+        <p><strong>Username:</strong> {{ request.user.username }}</p>
+        <p><strong>First Name:</strong> {{ request.user.first_name|default:"Not added" }}</p>
+        <p><strong>Last Name:</strong> {{ request.user.last_name|default:"Not added" }}</p>
+        <p><strong>Email:</strong> {{ request.user.email|default:"Not added" }}</p>
+
+        <h3>Additional Details</h3>
+
+        <p><strong>Phone:</strong> {{ profile.phone|default:"Not added" }}</p>
+        <p><strong>Location:</strong> {{ profile.location|default:"Not added" }}</p>
+        <p><strong>Education:</strong> {{ profile.education|default:"Not added" }}</p>
+        <p><strong>Skills:</strong> {{ profile.skills|default:"Not added" }}</p>
+        <p><strong>Bio:</strong> {{ profile.bio|default:"Not added" }}</p>
+
+        <a href="{% url 'edit_profile' %}?edit=1"
+           class="btn">
+            Edit Profile
+        </a>
+
+    {% endif %}
+
+    <p>
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+       
+
+</div>
+
+{% endblock %}

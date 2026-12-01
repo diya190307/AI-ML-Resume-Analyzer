@@ -1,0 +1,54 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>AI Resume Analyzer</h1>
+
+    <h2>Make Your Resume Smarter with AI</h2>
+
+    <p>
+        Analyze your resume, discover your skills,
+        calculate your ATS matching score and find
+        suitable job opportunities.
+    </p>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'upload_resume' %}" class="btn">
+            Get Started
+        </a>
+    {% else %}
+        <a href="{% url 'register' %}" class="btn">
+            Get Started
+        </a>
+    {% endif %}
+</section>
+
+<section class="features">
+    <h2>Our Features</h2>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <h3>Resume Analysis</h3>
+            <p>Upload and analyze your resume automatically.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>ATS Score</h3>
+            <p>Check how well your resume matches job requirements.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>Skills Extraction</h3>
+            <p>Automatically identify skills using NLP.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>Job Recommendations</h3>
+            <p>Find suitable jobs using Machine Learning.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

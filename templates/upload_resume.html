@@ -1,0 +1,22 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="auth-container">
+    <h2>Upload Your Resume</h2>
+
+    <p>Upload your PDF or DOCX resume (maximum 5 MB).</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn">
+            Analyze My Resume
+        </button>
+    </form>
+</div>
+
+{% endblock %}

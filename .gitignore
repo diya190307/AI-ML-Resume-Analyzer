@@ -1,0 +1,38 @@
+
+# Virtual Environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Database files
+*.sqlite3
+*.db
+*.bak
+*.mdf
+*.ldf
+
+# Database backups and exports
+db_backup*
+sqlite_backup*
+*.json.bak
+
+# User uploaded files
+media/
+
+# Django
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+run_sync.bat
