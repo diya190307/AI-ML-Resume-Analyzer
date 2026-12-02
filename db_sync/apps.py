@@ -1,4 +1,4 @@
-
+import os
 from django.apps import AppConfig
 
 
@@ -7,4 +7,5 @@ class DbSyncConfig(AppConfig):
     name = 'db_sync'
 
     def ready(self):
-        import db_sync.signals
+        if os.getenv('ENABLE_DB_SYNC', 'True').lower() == 'true':
+            import db_sync.signals

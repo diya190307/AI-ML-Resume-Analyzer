@@ -8,3 +8,7 @@ scikit-learn
 joblib
 PyPDF2
 Pillow
+gunicorn
+whitenoise
+dj-database-url
+psycopg[binary]
